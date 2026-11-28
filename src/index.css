@@ -272,13 +272,13 @@ select option {
   z-index: 1030;
   background: linear-gradient(
     180deg,
-    rgba(16, 16, 14, 0.62) 0%,
-    rgba(12, 12, 11, 0.48) 100%
+    rgba(18, 17, 15, 0.52) 0%,
+    rgba(12, 12, 11, 0.38) 100%
   );
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(48px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(48px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(229, 207, 163, 0.24);
+  box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.72);
 }
 
 .velora-navbar-inner {
