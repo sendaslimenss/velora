@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Routes, Route } from "react-router-dom";
 import {
   initialDishes,
   initialOrders,
