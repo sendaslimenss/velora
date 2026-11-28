@@ -3237,3 +3237,17 @@ canvas {
   justify-content: center;
   gap: 0.45rem;
 }
+.velora-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: linear-gradient(
+    180deg,
+    rgba(12, 12, 11, 0.78) 0%,
+    rgba(10, 10, 9, 0.68) 100%
+  );
+  backdrop-filter: blur(42px) saturate(180%);
+  -webkit-backdrop-filter: blur(42px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 10px 32px -12px rgba(0, 0, 0, 0.65);
+}

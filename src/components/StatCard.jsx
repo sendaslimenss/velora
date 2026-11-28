@@ -5,7 +5,6 @@ export default function StatCard({
   value,
   suffix = "",
   subtitle,
-  icon,
   accent = "gold",
 }) {
   const numericTarget = typeof value === "number" ? value : null;
@@ -49,7 +48,6 @@ export default function StatCard({
     <div className={`velora-stat-card accent-${accent}`}>
       <div className="velora-stat-top">
         <span className="velora-stat-title">{title}</span>
-        {icon && <span className="velora-stat-icon">{icon}</span>}
       </div>
 
       <div className="velora-stat-value">
