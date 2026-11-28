@@ -1,12 +1,16 @@
+import { Card, Badge, Button } from "react-bootstrap";
+
 export default function DishCard({ dish, onEdit, onDelete }) {
   const isOutOfStock = !dish.disponible || Number(dish.stock) <= 0;
 
   return (
-    <article
+    <Card
+      as="article"
       className={`velora-dish-card ${isOutOfStock ? "is-out-of-stock" : ""}`}
     >
       <div className="velora-dish-media">
-        <img
+        <Card.Img
+          variant="top"
           src={dish.image}
           alt={dish.nom}
           className="velora-dish-img"
@@ -14,24 +18,29 @@ export default function DishCard({ dish, onEdit, onDelete }) {
         />
         <div className="velora-dish-overlay" />
 
-        <span className="velora-dish-category">{dish.categorie}</span>
+        <Badge bg="dark" className="velora-dish-category">
+          {dish.categorie}
+        </Badge>
 
-        <span
+        <Badge
+          bg={isOutOfStock ? "danger" : "success"}
           className={`velora-status-pill ${
             isOutOfStock ? "status-unavailable" : "status-available"
           }`}
         >
           {isOutOfStock ? "Épuisé" : "Disponible"}
-        </span>
+        </Badge>
       </div>
 
-      <div className="velora-dish-body">
+      <Card.Body className="velora-dish-body">
         <div className="velora-dish-header">
-          <h3 className="velora-dish-title">{dish.nom}</h3>
+          <Card.Title as="h3" className="velora-dish-title">
+            {dish.nom}
+          </Card.Title>
           <span className="velora-dish-price">{dish.prix} DT</span>
         </div>
 
-        <p className="velora-dish-desc">{dish.description}</p>
+        <Card.Text className="velora-dish-desc">{dish.description}</Card.Text>
 
         <div className="velora-dish-footer">
           <div className="velora-dish-stock">
@@ -50,7 +59,7 @@ export default function DishCard({ dish, onEdit, onDelete }) {
           {(onEdit || onDelete) && (
             <div className="velora-dish-actions">
               {onEdit && (
-                <button
+                <Button
                   type="button"
                   className="velora-btn-icon-edit"
                   onClick={() => onEdit(dish)}
@@ -71,11 +80,11 @@ export default function DishCard({ dish, onEdit, onDelete }) {
                     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                   </svg>
                   <span>Modifier</span>
-                </button>
+                </Button>
               )}
 
               {onDelete && (
-                <button
+                <Button
                   type="button"
                   className="velora-btn-icon-danger"
                   onClick={() => onDelete(dish.id)}
@@ -99,12 +108,12 @@ export default function DishCard({ dish, onEdit, onDelete }) {
                     <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                   </svg>
                   <span>Supprimer</span>
-                </button>
+                </Button>
               )}
             </div>
           )}
         </div>
-      </div>
-    </article>
+      </Card.Body>
+    </Card>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
 import { Link, useSearchParams } from "react-router-dom";
+import { Container, Row, Col, Form, Button, Alert, Modal } from "react-bootstrap";
 import { CATEGORIES, initialDishes } from "../data/initialData";
 import {
   validateDishForm,
@@ -80,25 +80,6 @@ export default function Menu({ dishes, updateDish, deleteDish }) {
       setSelectedCategory(paramCat);
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    if (!editingDish) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setEditingDish(null);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [editingDish]);
 
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
@@ -242,7 +223,7 @@ export default function Menu({ dishes, updateDish, deleteDish }) {
   ).length;
 
   return (
-    <div className="velora-page velora-shell">
+    <Container fluid className="velora-page velora-shell">
       <div className="velora-page-header">
         <div>
           <span className="velora-eyebrow velora-reveal-1">
@@ -258,74 +239,66 @@ export default function Menu({ dishes, updateDish, deleteDish }) {
           </p>
         </div>
 
-        <Link
+        <Button
+          as={Link}
           to="/ajouter"
           className="velora-btn velora-btn-gold velora-reveal-3"
         >
           + Nouveau Plat
-        </Link>
+        </Button>
       </div>
 
       {feedback && (
-        <div
+        <Alert
+          variant={feedback.type === "error" ? "danger" : "success"}
+          dismissible
+          onClose={() => setFeedback(null)}
           className={`velora-feedback-banner ${
             feedback.type === "error" ? "is-error" : "is-success"
           }`}
-          role="status"
         >
-          <span>{feedback.text}</span>
-          <button
-            type="button"
-            className="velora-feedback-close"
-            onClick={() => setFeedback(null)}
-            aria-label="Fermer la notification"
-          >
-            ×
-          </button>
-        </div>
+          {feedback.text}
+        </Alert>
       )}
 
-      <div className="velora-toolbar">
-        <div className="velora-toolbar-search">
+      {/* Combined Filters: SearchBar + React-Bootstrap Form.Select */}
+      <Row className="velora-toolbar g-3 align-items-center mb-4">
+        <Col md={7} lg={8}>
           <SearchBar
             value={searchTerm}
             onChange={setSearchTerm}
             placeholder="Rechercher un plat par nom (ex: Lobster, Truffle...)"
           />
-        </div>
-
-        <div
-          className="velora-filter-pills"
-          role="tablist"
-          aria-label="Filtrer par catégorie"
-        >
-          {["Toutes", ...CATEGORIES].map((category) => {
-            const isActive = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                className={`velora-pill ${isActive ? "active" : ""}`}
-                onClick={() => handleCategoryChange(category)}
-              >
+        </Col>
+        <Col md={5} lg={4}>
+          <Form.Select
+            value={selectedCategory}
+            onChange={(e) => handleCategoryChange(e.target.value)}
+            className="velora-input"
+            aria-label="Filtrer par catégorie"
+          >
+            <option value="Toutes">Toutes les catégories</option>
+            {CATEGORIES.map((category) => (
+              <option key={category} value={category}>
                 {category}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+              </option>
+            ))}
+          </Form.Select>
+        </Col>
+      </Row>
 
       {filteredDishes.length > 0 ? (
-        <div className="velora-dishes-grid">
+        <Row className="g-4">
           {filteredDishes.map((dish) => (
-            <DishCard
-              key={dish.id}
-              dish={dish}
-              onEdit={handleOpenEdit}
-              onDelete={requestDeleteDish}
-            />
+            <Col key={dish.id} xs={12} md={6} lg={4}>
+              <DishCard
+                dish={dish}
+                onEdit={handleOpenEdit}
+                onDelete={requestDeleteDish}
+              />
+            </Col>
           ))}
-        </div>
+        </Row>
       ) : (
         <div className="velora-empty-state">
           <div className="velora-empty-icon" aria-hidden="true">
@@ -340,13 +313,13 @@ export default function Menu({ dishes, updateDish, deleteDish }) {
               : ""}
             .
           </p>
-          <button
+          <Button
             type="button"
             className="velora-btn velora-btn-outline"
             onClick={handleResetFilters}
           >
             Réinitialiser les filtres
-          </button>
+          </Button>
         </div>
       )}
 
@@ -364,278 +337,240 @@ export default function Menu({ dishes, updateDish, deleteDish }) {
         onCancel={() => setDishToDelete(null)}
       />
 
-      {editingDish &&
-        createPortal(
-          <div
-            className="velora-modal-backdrop"
-            onClick={handleCloseEdit}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="velora-edit-modal-title"
-          >
-            <div
-              className="velora-modal-card"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="velora-modal-header">
-                <div>
-                  <span className="velora-eyebrow mb-1">ÉDITION DU PLAT</span>
-                  <h2
-                    id="velora-edit-modal-title"
-                    className="velora-modal-title"
-                  >
-                    Modifier « {editingDish.nom} »
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  className="velora-modal-close"
-                  onClick={handleCloseEdit}
-                  aria-label="Fermer la fenêtre de modification"
-                >
-                  ×
-                </button>
+      <Modal
+        show={Boolean(editingDish)}
+        onHide={handleCloseEdit}
+        size="lg"
+        centered
+        contentClassName="velora-modal-card"
+      >
+        {editingDish && (
+          <>
+            <Modal.Header closeButton className="velora-modal-header border-0">
+              <div>
+                <span className="velora-eyebrow mb-1">ÉDITION DU PLAT</span>
+                <Modal.Title className="velora-modal-title">
+                  Modifier « {editingDish.nom} »
+                </Modal.Title>
               </div>
+            </Modal.Header>
 
-              <form onSubmit={handleEditSubmit} noValidate>
-                <div className="row g-3">
-                  <div className="col-md-7">
-                    <label htmlFor="edit-nom" className="velora-label">
-                      Nom du plat *
-                    </label>
-                    <input
-                      id="edit-nom"
-                      type="text"
-                      name="nom"
-                      maxLength={80}
-                      aria-invalid={Boolean(editErrors.nom)}
-                      className={`velora-input ${
-                        editErrors.nom ? "is-invalid" : ""
-                      }`}
-                      value={editForm.nom}
-                      onChange={handleEditChange}
-                    />
-                    {editErrors.nom && (
-                      <div className="velora-error-msg">{editErrors.nom}</div>
-                    )}
-                  </div>
-
-                  <div className="col-md-5">
-                    <label htmlFor="edit-categorie" className="velora-label">
-                      Catégorie *
-                    </label>
-                    <select
-                      id="edit-categorie"
-                      name="categorie"
-                      aria-invalid={Boolean(editErrors.categorie)}
-                      className={`velora-input ${
-                        editErrors.categorie ? "is-invalid" : ""
-                      }`}
-                      value={editForm.categorie}
-                      onChange={handleEditChange}
-                    >
-                      {CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                    {editErrors.categorie && (
-                      <div className="velora-error-msg">
-                        {editErrors.categorie}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="col-12">
-                    <label htmlFor="edit-description" className="velora-label">
-                      Description *
-                    </label>
-                    <textarea
-                      id="edit-description"
-                      name="description"
-                      rows="3"
-                      maxLength={500}
-                      aria-invalid={Boolean(editErrors.description)}
-                      className={`velora-input ${
-                        editErrors.description ? "is-invalid" : ""
-                      }`}
-                      value={editForm.description}
-                      onChange={handleEditChange}
-                    />
-                    {editErrors.description && (
-                      <div className="velora-error-msg">
-                        {editErrors.description}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="col-md-6">
-                    <label htmlFor="edit-prix" className="velora-label">
-                      Prix (DT) *
-                    </label>
-                    <input
-                      id="edit-prix"
-                      type="number"
-                      name="prix"
-                      min="0.5"
-                      max="10000"
-                      step="0.5"
-                      aria-invalid={Boolean(editErrors.prix)}
-                      className={`velora-input ${
-                        editErrors.prix ? "is-invalid" : ""
-                      }`}
-                      value={editForm.prix}
-                      onChange={handleEditChange}
-                    />
-                    {editErrors.prix && (
-                      <div className="velora-error-msg">{editErrors.prix}</div>
-                    )}
-                  </div>
-
-                  <div className="col-md-6">
-                    <label htmlFor="edit-stock" className="velora-label">
-                      Stock disponible *
-                    </label>
-                    <input
-                      id="edit-stock"
-                      type="number"
-                      name="stock"
-                      min="0"
-                      max="9999"
-                      step="1"
-                      aria-invalid={Boolean(editErrors.stock)}
-                      className={`velora-input ${
-                        editErrors.stock ? "is-invalid" : ""
-                      }`}
-                      value={editForm.stock}
-                      onChange={handleEditChange}
-                    />
-                    {editErrors.stock && (
-                      <div className="velora-error-msg">{editErrors.stock}</div>
-                    )}
-                  </div>
-
-                  <div className="col-12">
-                    <label htmlFor="edit-image" className="velora-label">
-                      Visuel du plat (Fichier local ou URL) *
-                    </label>
-
-                    <div className="velora-upload-row">
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-                        className="d-none"
-                        onChange={handleEditFileUpload}
-                      />
-                      <button
-                        type="button"
-                        className="velora-upload-btn"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <svg
-                          width="15"
-                          height="15"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                          <polyline points="17 8 12 3 7 8" />
-                          <line x1="12" y1="3" x2="12" y2="15" />
-                        </svg>
-                        Parcourir les fichiers
-                      </button>
-
-                      <input
-                        id="edit-image"
+            <Modal.Body>
+              <Form onSubmit={handleEditSubmit} noValidate>
+                <Row className="g-3">
+                  <Col md={7}>
+                    <Form.Group controlId="edit-nom">
+                      <Form.Label className="velora-label">
+                        Nom du plat *
+                      </Form.Label>
+                      <Form.Control
                         type="text"
-                        name="image"
-                        aria-invalid={Boolean(editErrors.image)}
-                        className={`velora-input ${
-                          editErrors.image ? "is-invalid" : ""
-                        }`}
-                        placeholder="Ou collez l'adresse URL d'une image..."
-                        value={
-                          editForm.image.startsWith("data:image/")
-                            ? ""
-                            : editForm.image
-                        }
+                        name="nom"
+                        maxLength={80}
+                        isInvalid={Boolean(editErrors.nom)}
+                        className="velora-input"
+                        value={editForm.nom}
                         onChange={handleEditChange}
                       />
-                    </div>
+                      <Form.Control.Feedback type="invalid" className="velora-error-msg">
+                        {editErrors.nom}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
 
-                    {editFileName && (
-                      <div className="velora-upload-filename">
-                        Fichier importé : <strong>{editFileName}</strong>
-                      </div>
-                    )}
+                  <Col md={5}>
+                    <Form.Group controlId="edit-categorie">
+                      <Form.Label className="velora-label">
+                        Catégorie *
+                      </Form.Label>
+                      <Form.Select
+                        name="categorie"
+                        isInvalid={Boolean(editErrors.categorie)}
+                        className="velora-input"
+                        value={editForm.categorie}
+                        onChange={handleEditChange}
+                      >
+                        {CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </Form.Select>
+                      <Form.Control.Feedback type="invalid" className="velora-error-msg">
+                        {editErrors.categorie}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
 
-                    {editForm.image && (
-                      <div className="velora-modal-img-preview">
-                        <img
-                          src={getSafeImageSrc(
-                            editForm.image,
-                            PRESET_IMAGES[0].src
-                          )}
-                          alt="Aperçu du plat"
+                  <Col xs={12}>
+                    <Form.Group controlId="edit-description">
+                      <Form.Label className="velora-label">
+                        Description *
+                      </Form.Label>
+                      <Form.Control
+                        as="textarea"
+                        name="description"
+                        rows={3}
+                        maxLength={500}
+                        isInvalid={Boolean(editErrors.description)}
+                        className="velora-input"
+                        value={editForm.description}
+                        onChange={handleEditChange}
+                      />
+                      <Form.Control.Feedback type="invalid" className="velora-error-msg">
+                        {editErrors.description}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+
+                  <Col md={6}>
+                    <Form.Group controlId="edit-prix">
+                      <Form.Label className="velora-label">
+                        Prix (DT) *
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        name="prix"
+                        min="0.5"
+                        max="10000"
+                        step="0.5"
+                        isInvalid={Boolean(editErrors.prix)}
+                        className="velora-input"
+                        value={editForm.prix}
+                        onChange={handleEditChange}
+                      />
+                      <Form.Control.Feedback type="invalid" className="velora-error-msg">
+                        {editErrors.prix}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+
+                  <Col md={6}>
+                    <Form.Group controlId="edit-stock">
+                      <Form.Label className="velora-label">
+                        Stock disponible *
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        name="stock"
+                        min="0"
+                        max="9999"
+                        step="1"
+                        isInvalid={Boolean(editErrors.stock)}
+                        className="velora-input"
+                        value={editForm.stock}
+                        onChange={handleEditChange}
+                      />
+                      <Form.Control.Feedback type="invalid" className="velora-error-msg">
+                        {editErrors.stock}
+                      </Form.Control.Feedback>
+                    </Form.Group>
+                  </Col>
+
+                  <Col xs={12}>
+                    <Form.Group controlId="edit-image">
+                      <Form.Label className="velora-label">
+                        Visuel du plat (Fichier local ou URL) *
+                      </Form.Label>
+
+                      <div className="velora-upload-row">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                          className="d-none"
+                          onChange={handleEditFileUpload}
+                        />
+                        <Button
+                          type="button"
+                          className="velora-upload-btn"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          Parcourir les fichiers
+                        </Button>
+
+                        <Form.Control
+                          type="text"
+                          name="image"
+                          isInvalid={Boolean(editErrors.image)}
+                          className="velora-input"
+                          placeholder="Ou collez l'adresse URL d'une image..."
+                          value={
+                            editForm.image.startsWith("data:image/")
+                              ? ""
+                              : editForm.image
+                          }
+                          onChange={handleEditChange}
                         />
                       </div>
-                    )}
 
-                    {editErrors.image && (
-                      <div className="velora-error-msg">{editErrors.image}</div>
-                    )}
+                      {editFileName && (
+                        <div className="velora-upload-filename">
+                          Fichier importé : <strong>{editFileName}</strong>
+                        </div>
+                      )}
 
-                    <div className="velora-preset-box">
-                      <span className="velora-preset-label">
-                        Ou sélectionnez une photographie de la collection VELORA :
-                      </span>
-                      <div className="velora-preset-grid">
-                        {PRESET_IMAGES.map((preset) => (
-                          <button
-                            key={preset.label}
-                            type="button"
-                            className={`velora-preset-btn ${
-                              editForm.image === preset.src ? "active" : ""
-                            }`}
-                            onClick={() => {
-                              setEditForm((prev) => ({
-                                ...prev,
-                                image: preset.src,
-                              }));
-                              setEditFileName("");
-                              if (editErrors.image) {
-                                setEditErrors((prev) => {
-                                  const updated = { ...prev };
-                                  delete updated.image;
-                                  return updated;
-                                });
-                              }
-                            }}
-                          >
-                            <img src={preset.src} alt={preset.label} />
-                            <span>{preset.label}</span>
-                          </button>
-                        ))}
+                      {editForm.image && (
+                        <div className="velora-modal-img-preview">
+                          <img
+                            src={getSafeImageSrc(
+                              editForm.image,
+                              PRESET_IMAGES[0].src
+                            )}
+                            alt="Aperçu du plat"
+                          />
+                        </div>
+                      )}
+
+                      {editErrors.image && (
+                        <div className="velora-error-msg d-block">{editErrors.image}</div>
+                      )}
+
+                      <div className="velora-preset-box">
+                        <span className="velora-preset-label">
+                          Ou sélectionnez une photographie de la collection VELORA :
+                        </span>
+                        <div className="velora-preset-grid">
+                          {PRESET_IMAGES.map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              className={`velora-preset-btn ${
+                                editForm.image === preset.src ? "active" : ""
+                              }`}
+                              onClick={() => {
+                                setEditForm((prev) => ({
+                                  ...prev,
+                                  image: preset.src,
+                                }));
+                                setEditFileName("");
+                                if (editErrors.image) {
+                                  setEditErrors((prev) => {
+                                    const updated = { ...prev };
+                                    delete updated.image;
+                                    return updated;
+                                  });
+                                }
+                              }}
+                            >
+                              <img src={preset.src} alt={preset.label} />
+                              <span>{preset.label}</span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    </Form.Group>
+                  </Col>
 
-                  <div className="col-12 pt-2 d-flex justify-content-end gap-2 flex-wrap">
-                    <button
+                  <Col xs={12} className="pt-2 d-flex justify-content-end gap-2 flex-wrap">
+                    <Button
                       type="button"
                       className="velora-btn velora-btn-outline"
                       onClick={handleCloseEdit}
                     >
                       Annuler
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="submit"
                       className="velora-btn velora-btn-gold"
                       disabled={isSavingEdit}
@@ -643,14 +578,14 @@ export default function Menu({ dishes, updateDish, deleteDish }) {
                       {isSavingEdit
                         ? "Enregistrement..."
                         : "Enregistrer les modifications"}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
+                    </Button>
+                  </Col>
+                </Row>
+              </Form>
+            </Modal.Body>
+          </>
         )}
-    </div>
+      </Modal>
+    </Container>
   );
 }

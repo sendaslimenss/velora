@@ -1,4 +1,13 @@
 import { useState } from "react";
+import {
+  Container,
+  Row,
+  Col,
+  Button,
+  Alert,
+  Badge,
+  Table,
+} from "react-bootstrap";
 import { CATEGORIES } from "../data/initialData";
 import { getOrderTotal } from "../utils/storage";
 import StatCard from "../components/StatCard";
@@ -32,7 +41,6 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
     (order) => order.statut === "Annulée"
   ).length;
 
-  // Realized revenue: strictly derived from Delivered ("Livrée") orders
   const totalRevenue = deliveredOrders.reduce(
     (sum, order) => sum + getOrderTotal(order),
     0
@@ -71,7 +79,6 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
     dishes.map((dish) => [dish.nom.toLowerCase(), dish.categorie])
   );
 
-  // Revenue by Category (Delivered orders only)
   const salesByCategory = CATEGORIES.map((category) => {
     const matchingLines = deliveredOrders
       .flatMap((order) => order.plats || [])
@@ -102,7 +109,6 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
     };
   });
 
-  // Best-Selling Dishes (Delivered orders only)
   const bestSellingMap = deliveredOrders
     .flatMap((order) => order.plats || [])
     .reduce((acc, item) => {
@@ -132,7 +138,6 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
   const maxUnitsSold =
     bestSellingDishes.length > 0 ? bestSellingDishes[0].unitsSold : 0;
 
-  // Daily Sales Performance (Delivered orders grouped by date)
   const dailySalesMap = deliveredOrders.reduce((acc, order) => {
     const dateKey = order.date || "Non datée";
     const existing = acc.get(dateKey) || {
@@ -156,7 +161,7 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
   );
 
   return (
-    <div className="velora-page velora-shell">
+    <Container fluid className="velora-page velora-shell">
       <div className="velora-page-header">
         <div>
           <span className="velora-eyebrow velora-reveal-1">
@@ -173,28 +178,25 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
         </div>
 
         {onResetDemoData && (
-          <button
+          <Button
             type="button"
             className="velora-btn velora-btn-outline velora-reveal-3"
             onClick={() => setIsResetModalOpen(true)}
           >
             ↺ Réinitialiser les données démo
-          </button>
+          </Button>
         )}
       </div>
 
       {feedback && (
-        <div className="velora-feedback-banner is-success" role="status">
-          <span>{feedback}</span>
-          <button
-            type="button"
-            className="velora-feedback-close"
-            onClick={() => setFeedback(null)}
-            aria-label="Fermer la notification"
-          >
-            ×
-          </button>
-        </div>
+        <Alert
+          variant="success"
+          dismissible
+          onClose={() => setFeedback(null)}
+          className="velora-feedback-banner is-success"
+        >
+          {feedback}
+        </Alert>
       )}
 
       {/* PRIMARY & ORDER STATUS KPI CARDS */}
@@ -272,131 +274,137 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
       </div>
 
       {/* BEST-SELLING DISHES & SALES PERFORMANCE */}
-      <div className="velora-tables-grid mb-4">
-        <section className="velora-dashboard-panel mb-0">
-          <div className="velora-panel-head">
-            <div>
-              <span className="velora-eyebrow">PALMARÈS CULINAIRE</span>
-              <h2 className="velora-panel-title">Plats les Plus Vendus</h2>
+      <Row className="g-4 mb-4">
+        <Col lg={6}>
+          <section className="velora-dashboard-panel mb-0 h-100">
+            <div className="velora-panel-head">
+              <div>
+                <span className="velora-eyebrow">PALMARÈS CULINAIRE</span>
+                <h2 className="velora-panel-title">Plats les Plus Vendus</h2>
+              </div>
+              <Badge bg="dark" className="velora-panel-badge">
+                Commandes Livrées
+              </Badge>
             </div>
-            <span className="velora-panel-badge">Commandes Livrées</span>
-          </div>
 
-          {bestSellingDishes.length > 0 ? (
-            <div className="velora-category-sales-list">
-              {bestSellingDishes.map((dish, index) => {
-                const barWidth =
-                  maxUnitsSold > 0
-                    ? Math.round((dish.unitsSold / maxUnitsSold) * 100)
-                    : 0;
+            {bestSellingDishes.length > 0 ? (
+              <div className="velora-category-sales-list">
+                {bestSellingDishes.map((dish, index) => {
+                  const barWidth =
+                    maxUnitsSold > 0
+                      ? Math.round((dish.unitsSold / maxUnitsSold) * 100)
+                      : 0;
 
-                return (
-                  <div key={dish.key} className="velora-sales-row">
-                    <div className="velora-sales-row-top">
-                      <div>
-                        <span className="text-gold fw-semibold me-2">
-                          #{index + 1}
-                        </span>
-                        <span className="velora-sales-cat">{dish.nom}</span>
-                        <span className="velora-sales-units">
-                          {dish.categorie}
-                        </span>
+                  return (
+                    <div key={dish.key} className="velora-sales-row">
+                      <div className="velora-sales-row-top">
+                        <div>
+                          <span className="text-gold fw-semibold me-2">
+                            #{index + 1}
+                          </span>
+                          <span className="velora-sales-cat">{dish.nom}</span>
+                          <span className="velora-sales-units">
+                            {dish.categorie}
+                          </span>
+                        </div>
+                        <div className="velora-sales-figures">
+                          <strong>
+                            {dish.unitsSold} portion
+                            {dish.unitsSold > 1 ? "s" : ""}
+                          </strong>
+                          <span>({dish.revenue} DT)</span>
+                        </div>
                       </div>
-                      <div className="velora-sales-figures">
-                        <strong>
-                          {dish.unitsSold} portion
-                          {dish.unitsSold > 1 ? "s" : ""}
-                        </strong>
-                        <span>({dish.revenue} DT)</span>
-                      </div>
-                    </div>
-                    <div className="velora-progress-track">
-                      <div
-                        className="velora-progress-fill"
-                        style={{ width: `${barWidth}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="velora-page-subtitle">
-              Aucune vente livrée enregistrée pour le moment.
-            </p>
-          )}
-        </section>
-
-        <section className="velora-dashboard-panel mb-0">
-          <div className="velora-panel-head">
-            <div>
-              <span className="velora-eyebrow">INDICATEURS CLÉS</span>
-              <h2 className="velora-panel-title">Performance des Ventes</h2>
-            </div>
-            <span className="velora-panel-badge">
-              Panier moyen : {averageBasket} DT
-            </span>
-          </div>
-
-          <div className="velora-perf-metrics-row mb-4">
-            <div className="velora-perf-mini-card">
-              <span className="velora-order-total-label">Panier Moyen</span>
-              <strong className="velora-perf-mini-val">
-                {averageBasket} DT
-              </strong>
-            </div>
-            <div className="velora-perf-mini-card">
-              <span className="velora-order-total-label">Taux Livraison</span>
-              <strong className="velora-perf-mini-val">{deliveryRate}%</strong>
-            </div>
-            <div className="velora-perf-mini-card">
-              <span className="velora-order-total-label">Taux Annulation</span>
-              <strong className="velora-perf-mini-val">
-                {cancellationRate}%
-              </strong>
-            </div>
-          </div>
-
-          {dailySalesPerformance.length > 0 ? (
-            <div className="velora-category-sales-list">
-              {dailySalesPerformance.map((day) => {
-                const widthPct =
-                  maxDailyRevenue > 0
-                    ? Math.round((day.revenue / maxDailyRevenue) * 100)
-                    : 0;
-                return (
-                  <div key={day.date} className="velora-sales-row">
-                    <div className="velora-sales-row-top">
-                      <div>
-                        <span className="velora-sales-cat">{day.date}</span>
-                        <span className="velora-sales-units">
-                          {day.ordersCount} commande
-                          {day.ordersCount > 1 ? "s" : ""} livrée
-                          {day.ordersCount > 1 ? "s" : ""}
-                        </span>
-                      </div>
-                      <div className="velora-sales-figures">
-                        <strong>{day.revenue} DT</strong>
+                      <div className="velora-progress-track">
+                        <div
+                          className="velora-progress-fill"
+                          style={{ width: `${barWidth}%` }}
+                        />
                       </div>
                     </div>
-                    <div className="velora-progress-track">
-                      <div
-                        className="velora-progress-fill"
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="velora-page-subtitle">
+                Aucune vente livrée enregistrée pour le moment.
+              </p>
+            )}
+          </section>
+        </Col>
+
+        <Col lg={6}>
+          <section className="velora-dashboard-panel mb-0 h-100">
+            <div className="velora-panel-head">
+              <div>
+                <span className="velora-eyebrow">INDICATEURS CLÉS</span>
+                <h2 className="velora-panel-title">Performance des Ventes</h2>
+              </div>
+              <Badge bg="dark" className="velora-panel-badge">
+                Panier moyen : {averageBasket} DT
+              </Badge>
             </div>
-          ) : (
-            <p className="velora-page-subtitle">
-              Les performances journalières apparaîtront dès qu’une commande sera
-              livrée.
-            </p>
-          )}
-        </section>
-      </div>
+
+            <div className="velora-perf-metrics-row mb-4">
+              <div className="velora-perf-mini-card">
+                <span className="velora-order-total-label">Panier Moyen</span>
+                <strong className="velora-perf-mini-val">
+                  {averageBasket} DT
+                </strong>
+              </div>
+              <div className="velora-perf-mini-card">
+                <span className="velora-order-total-label">Taux Livraison</span>
+                <strong className="velora-perf-mini-val">{deliveryRate}%</strong>
+              </div>
+              <div className="velora-perf-mini-card">
+                <span className="velora-order-total-label">Taux Annulation</span>
+                <strong className="velora-perf-mini-val">
+                  {cancellationRate}%
+                </strong>
+              </div>
+            </div>
+
+            {dailySalesPerformance.length > 0 ? (
+              <div className="velora-category-sales-list">
+                {dailySalesPerformance.map((day) => {
+                  const widthPct =
+                    maxDailyRevenue > 0
+                      ? Math.round((day.revenue / maxDailyRevenue) * 100)
+                      : 0;
+                  return (
+                    <div key={day.date} className="velora-sales-row">
+                      <div className="velora-sales-row-top">
+                        <div>
+                          <span className="velora-sales-cat">{day.date}</span>
+                          <span className="velora-sales-units">
+                            {day.ordersCount} commande
+                            {day.ordersCount > 1 ? "s" : ""} livrée
+                            {day.ordersCount > 1 ? "s" : ""}
+                          </span>
+                        </div>
+                        <div className="velora-sales-figures">
+                          <strong>{day.revenue} DT</strong>
+                        </div>
+                      </div>
+                      <div className="velora-progress-track">
+                        <div
+                          className="velora-progress-fill"
+                          style={{ width: `${widthPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="velora-page-subtitle">
+                Les performances journalières apparaîtront dès qu’une commande sera
+                livrée.
+              </p>
+            )}
+          </section>
+        </Col>
+      </Row>
 
       {/* REVENUE BY CATEGORY */}
       <section className="velora-dashboard-panel">
@@ -407,7 +415,9 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
               Chiffre d’Affaires par Catégorie (Commandes Livrées)
             </h2>
           </div>
-          <span className="velora-panel-badge">Total : {totalRevenue} DT</span>
+          <Badge bg="dark" className="velora-panel-badge">
+            Total : {totalRevenue} DT
+          </Badge>
         </div>
 
         <div className="velora-category-sales-list">
@@ -438,18 +448,20 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
       </section>
 
       {/* SUMMARY TABLES */}
-      <div className="velora-tables-grid">
-        <section className="velora-dashboard-panel">
-          <div className="velora-panel-head">
-            <div>
-              <span className="velora-eyebrow">INVENTAIRE</span>
-              <h2 className="velora-panel-title">Synthèse des Plats</h2>
+      <Row className="g-4">
+        <Col xl={6}>
+          <section className="velora-dashboard-panel h-100">
+            <div className="velora-panel-head">
+              <div>
+                <span className="velora-eyebrow">INVENTAIRE</span>
+                <h2 className="velora-panel-title">Synthèse des Plats</h2>
+              </div>
+              <Badge bg="dark" className="velora-panel-badge">
+                {totalDishes} plats
+              </Badge>
             </div>
-            <span className="velora-panel-badge">{totalDishes} plats</span>
-          </div>
 
-          <div className="table-responsive">
-            <table className="velora-table">
+            <Table responsive borderless className="velora-table">
               <thead>
                 <tr>
                   <th>Plat</th>
@@ -474,33 +486,36 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
                       <td>{dish.stock}</td>
                       <td>{dishStockVal} DT</td>
                       <td>
-                        <span
+                        <Badge
+                          bg={isOut ? "danger" : "success"}
                           className={`velora-table-pill ${
                             isOut ? "pill-danger" : "pill-success"
                           }`}
                         >
                           {isOut ? "Épuisé" : "Disponible"}
-                        </span>
+                        </Badge>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
-          </div>
-        </section>
+            </Table>
+          </section>
+        </Col>
 
-        <section className="velora-dashboard-panel">
-          <div className="velora-panel-head">
-            <div>
-              <span className="velora-eyebrow">HISTORIQUE SERVICE</span>
-              <h2 className="velora-panel-title">Synthèse des Commandes</h2>
+        <Col xl={6}>
+          <section className="velora-dashboard-panel h-100">
+            <div className="velora-panel-head">
+              <div>
+                <span className="velora-eyebrow">HISTORIQUE SERVICE</span>
+                <h2 className="velora-panel-title">Synthèse des Commandes</h2>
+              </div>
+              <Badge bg="dark" className="velora-panel-badge">
+                {totalOrders} commandes
+              </Badge>
             </div>
-            <span className="velora-panel-badge">{totalOrders} commandes</span>
-          </div>
 
-          <div className="table-responsive">
-            <table className="velora-table">
+            <Table responsive borderless className="velora-table">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -529,7 +544,14 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
                         {orderTotal} DT
                       </td>
                       <td>
-                        <span
+                        <Badge
+                          bg={
+                            order.statut === "Livrée"
+                              ? "success"
+                              : order.statut === "Annulée"
+                              ? "danger"
+                              : "warning"
+                          }
                           className={`velora-table-pill ${
                             order.statut === "Livrée"
                               ? "pill-success"
@@ -539,16 +561,16 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
                           }`}
                         >
                           {order.statut}
-                        </span>
+                        </Badge>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+            </Table>
+          </section>
+        </Col>
+      </Row>
 
       <ConfirmModal
         isOpen={isResetModalOpen}
@@ -563,6 +585,6 @@ export default function Statistiques({ dishes, orders, onResetDemoData }) {
         }}
         onCancel={() => setIsResetModalOpen(false)}
       />
-    </div>
+    </Container>
   );
 }

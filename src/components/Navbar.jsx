@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
+import { Navbar as BsNavbar, Nav, Container } from "react-bootstrap";
 
 const NAV_ITEMS = [
   { to: "/", label: "Accueil" },
@@ -20,7 +21,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
       aria-label="VELORA"
     >
       <defs>
-        {/* Translucent Champagne-Ivory Glass Fill (--ivory, --gold-light, --gold, --gold-soft) */}
         <linearGradient id="veloraSiteGold" x1="0%" y1="0%" x2="100%" y2="25%">
           <stop offset="0%" stopColor="#F6F1E7" stopOpacity="0.92" />
           <stop offset="24%" stopColor="#D4B26A" stopOpacity="0.78" />
@@ -29,14 +29,12 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
           <stop offset="100%" stopColor="#E5CFA3" stopOpacity="0.90" />
         </linearGradient>
 
-        {/* Crisp Beveled Glass Rim Stroke */}
         <linearGradient id="veloraGlassEdge" x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor="#FFFDF8" stopOpacity="0.85" />
           <stop offset="50%" stopColor="#F2DFB3" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#BFA062" stopOpacity="0.30" />
         </linearGradient>
 
-        {/* Specular Liquid Glass Sheen Overlay */}
         <linearGradient id="veloraLetterSheen" x1="0%" y1="0%" x2="15%" y2="100%">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
           <stop offset="46%" stopColor="#FFFFFF" stopOpacity="0.08" />
@@ -44,7 +42,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
           <stop offset="100%" stopColor="#F2DFB3" stopOpacity="0.22" />
         </linearGradient>
 
-        {/* Left & Right Tapered Rule Gradients */}
         <linearGradient id="veloraTaperLeft" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#BFA062" stopOpacity="0" />
           <stop offset="65%" stopColor="#D4B26A" stopOpacity="0.82" />
@@ -56,7 +53,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
           <stop offset="100%" stopColor="#BFA062" stopOpacity="0" />
         </linearGradient>
 
-        {/* Subtle Champagne Glass Halo */}
         <filter id="veloraChampagneGlow" x="-12%" y="-20%" width="124%" height="140%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="1.9" result="blur" />
           <feColorMatrix
@@ -71,7 +67,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
           </feMerge>
         </filter>
 
-        {/* Clean Overlap Cutout Where Knife Crosses Over Fork */}
         <mask id="veloraForkCutout">
           <rect x="-40" y="-40" width="80" height="80" fill="white" />
           <g transform="rotate(42)">
@@ -80,7 +75,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
         </mask>
       </defs>
 
-      {/* ==================== GLASSY VELORA WORDMARK ==================== */}
       <g filter="url(#veloraChampagneGlow)">
         <text
           x="180"
@@ -96,7 +90,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
         >
           VELORΛ
         </text>
-        {/* Top Specular Glass Reflection on Letters */}
         <text
           x="180"
           y="53"
@@ -111,13 +104,10 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
         </text>
       </g>
 
-      {/* ==================== TAPERED NEEDLE RULES ==================== */}
       <polygon points="24,81 148,79.8 148,82.2" fill="url(#veloraTaperLeft)" />
       <polygon points="212,79.8 336,81 212,82.2" fill="url(#veloraTaperRight)" />
 
-      {/* ==================== GLASSY CROSSED FORK & KNIFE CREST ==================== */}
       <g transform="translate(180, 81)" filter="url(#veloraChampagneGlow)">
-        {/* Fork (Top-Left to Bottom-Right, Masked Under Knife) */}
         <g
           transform="rotate(-42)"
           mask="url(#veloraForkCutout)"
@@ -134,7 +124,6 @@ export function VeloraLogo({ className = "velora-logo-svg" }) {
           <rect x="3.15" y="-21" width="1.25" height="12" rx="0.6" />
         </g>
 
-        {/* Knife (Top-Right to Bottom-Left) */}
         <g
           transform="rotate(42)"
           fill="url(#veloraSiteGold)"
@@ -156,42 +145,43 @@ export default function Navbar() {
   const closeMenu = () => setMobileOpen(false);
 
   return (
-    <header className="velora-navbar">
-      <div className="velora-shell velora-navbar-inner">
-        <Link to="/" className="velora-brand" onClick={closeMenu}>
+    <BsNavbar
+      expand="lg"
+      variant="dark"
+      expanded={mobileOpen}
+      onToggle={setMobileOpen}
+      className="velora-navbar"
+    >
+      <Container fluid className="velora-shell velora-navbar-inner">
+        <BsNavbar.Brand as={Link} to="/" className="velora-brand" onClick={closeMenu}>
           <VeloraLogo />
-        </Link>
+        </BsNavbar.Brand>
 
-        <button
-          type="button"
-          className="velora-nav-toggle"
+        <BsNavbar.Toggle
+          aria-controls="velora-main-nav"
           aria-label="Ouvrir le menu de navigation"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((prev) => !prev)}
-        >
-          <span className={`velora-hamburger ${mobileOpen ? "is-open" : ""}`}>
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-        </button>
+          className="velora-nav-toggle"
+        />
 
-        <nav className={`velora-nav-links ${mobileOpen ? "is-open" : ""}`}>
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `velora-nav-link ${isActive ? "active" : ""}`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
-    </header>
+        <BsNavbar.Collapse id="velora-main-nav" className="justify-content-end">
+          <Nav className={`velora-nav-links ${mobileOpen ? "is-open" : ""}`}>
+            {NAV_ITEMS.map((item) => (
+              <Nav.Link
+                key={item.to}
+                as={NavLink}
+                to={item.to}
+                end={item.to === "/"}
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `velora-nav-link ${isActive ? "active" : ""}`
+                }
+              >
+                {item.label}
+              </Nav.Link>
+            ))}
+          </Nav>
+        </BsNavbar.Collapse>
+      </Container>
+    </BsNavbar>
   );
 }

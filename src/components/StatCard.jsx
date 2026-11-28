@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Card } from "react-bootstrap";
 
 export default function StatCard({
   title,
@@ -45,17 +46,19 @@ export default function StatCard({
       : displayValue;
 
   return (
-    <div className={`velora-stat-card accent-${accent}`}>
-      <div className="velora-stat-top">
-        <span className="velora-stat-title">{title}</span>
-      </div>
+    <Card className={`velora-stat-card accent-${accent}`}>
+      <Card.Body className="p-0">
+        <div className="velora-stat-top">
+          <span className="velora-stat-title">{title}</span>
+        </div>
 
-      <div className="velora-stat-value">
-        {formattedValue}
-        {suffix ? <span className="velora-stat-suffix"> {suffix}</span> : null}
-      </div>
+        <div className="velora-stat-value">
+          {formattedValue}
+          {suffix ? <span className="velora-stat-suffix"> {suffix}</span> : null}
+        </div>
 
-      {subtitle && <div className="velora-stat-sub">{subtitle}</div>}
-    </div>
+        {subtitle && <div className="velora-stat-sub">{subtitle}</div>}
+      </Card.Body>
+    </Card>
   );
 }
