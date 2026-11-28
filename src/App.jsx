@@ -29,6 +29,7 @@ import Menu from "./pages/Menu";
 import Ajouter from "./pages/Ajouter";
 import Commandes from "./pages/Commandes";
 import Statistiques from "./pages/Statistiques";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 const mergeCustomersWithOrders = (customersList, ordersList) => {
   const merged = [...customersList];
@@ -651,7 +652,7 @@ export default function App() {
               />
             }
           />
-          <Route
+         <Route
             path="/statistiques"
             element={
               <Statistiques
@@ -661,6 +662,7 @@ export default function App() {
               />
             }
           />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>
